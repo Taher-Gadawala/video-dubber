@@ -2,12 +2,12 @@
 import json
 import os
 import wave
-
-import numpy as np
 from pathlib import Path
 
+import numpy as np
 from faster_whisper import WhisperModel
 from tqdm import tqdm
+
 
 def load_wav(path: Path) -> np.ndarray:
     """Read our 16 kHz mono WAV into the float array Whisper expects (values between -1 and 1)."""
@@ -16,7 +16,8 @@ def load_wav(path: Path) -> np.ndarray:
     samples = np.frombuffer(raw_bytes, dtype=np.int16)   # ffmpeg wrote 16-bit samples
     return samples.astype(np.float32) / 32768.0          # scale to -1.0 ... 1.0
 
-def transcribe_and_translate(audio_path: Path, work_dir: Path, model_size: str = "small") -> list[dict]:
+
+def transcribe_and_translate(audio_path: Path, work_dir: Path, model_size: str = "medium") -> list[dict]:
     """Return a list of segments: [{"start": 1.2, "end": 4.8, "text": "English text"}, ...]"""
     segments_path = work_dir / "segments.json"
     if segments_path.exists():

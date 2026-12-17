@@ -15,7 +15,7 @@ def download_video(url: str, work_dir: Path) -> Path:
 
     print(f"[download] Downloading {url}")
     options = {
-        # Best video up to 720p plus best audio; fall back to a single file if needed
+        # Up to 720p, preferring H.264 (plays everywhere); fall back to any codec
         "format": "bestvideo[height<=720][vcodec^=avc1]+bestaudio[ext=m4a]/bestvideo[height<=720]+bestaudio/best",
         "outtmpl": str(work_dir / "video.%(ext)s"),
         "merge_output_format": "mp4",
@@ -33,10 +33,10 @@ def extract_audio(video_path: Path, work_dir: Path) -> Path:
     """Make a 16 kHz mono WAV, which is the format Whisper expects."""
     audio_path = work_dir / "audio.wav"
     if audio_path.exists():
-        print("[download] Audio already extracted, skipping")
+        print("[audio] Already extracted, skipping")
         return audio_path
 
-    print("[download] Extracting audio with ffmpeg")
+    print("[audio] Extracting 16 kHz mono audio with ffmpeg")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error",
          "-i", str(video_path),

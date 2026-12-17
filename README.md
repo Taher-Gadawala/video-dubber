@@ -17,7 +17,7 @@ Built for the Idealabs Digital internship assignment. Runs fully on CPU (no NVID
 
 Both ran faster than real time on a Windows laptop (Intel i9, CPU only). Transcription is about 85% of the processing time.
 
-Dubbed outputs: DRIVE_LINK
+Dubbed videos and walkthrough: [Google Drive folder](https://drive.google.com/drive/folders/1vqbZ5RbkCqlS5bAJSxANV0b7dNzCekse?usp=sharing)
 
 ## How it works
 

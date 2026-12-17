@@ -10,6 +10,7 @@ from tqdm import tqdm
 SAMPLE_RATE = 24000   # edge-tts voices are 24 kHz
 MAX_SPEEDUP = 1.4     # faster than this starts to sound unnatural
 MAX_OVERFLOW = 1.0    # seconds a line may run past its slot instead of being cut off
+SILENCE_THRESHOLD = 500   # samples quieter than this (out of 32767) count as silence
 
 
 def decode_clip(mp3_path: Path, speed: float = 1.0) -> np.ndarray:
@@ -20,9 +21,6 @@ def decode_clip(mp3_path: Path, speed: float = 1.0) -> np.ndarray:
     command += ["-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "s16le", "-"]   # "-" = send output to Python, not a file
     raw = subprocess.run(command, capture_output=True, check=True).stdout
     return np.frombuffer(raw, dtype=np.int16)
-
-
-SILENCE_THRESHOLD = 500   # samples quieter than this (out of 32767) count as silence
 
 
 def trim_silence(clip: np.ndarray) -> np.ndarray:
@@ -42,12 +40,15 @@ def fade_out(clip: np.ndarray, ms: int = 30) -> np.ndarray:
     faded[-n:] *= np.linspace(1.0, 0.0, n)
     return faded.astype(np.int16)
 
+
 def audio_length_seconds(wav_path: Path) -> float:
+    """Length of a WAV file in seconds."""
     with wave.open(str(wav_path), "rb") as f:
         return f.getnframes() / f.getframerate()
 
 
 def build_dubbed_track(segments: list[dict], work_dir: Path) -> Path:
+    """Write the full English audio track, with every line placed at its original time."""
     out_path = work_dir / "dubbed.wav"
     if out_path.exists():
         print("[align] Already done, skipping")

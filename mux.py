@@ -4,6 +4,7 @@ from pathlib import Path
 
 
 def mux(video_path: Path, dubbed_wav: Path, output_path: Path) -> Path:
+    """Copy the original video stream and add the dubbed English audio as the only audio track."""
     if output_path.exists():
         print("[mux] Already done, skipping")
         return output_path
